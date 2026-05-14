@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}批量導入題目{% endblock %}
+
+{% block content %}
+<h1>批量導入題目</h1>
+
+<div class="info-box">
+    <h3>JSON 格式說明</h3>
+    <p>請按照以下 JSON 格式輸入題目數據（可以是單個對象或數組）：</p>
+    <pre>{
+  "subject": "數學",
+  "chapter": "第一章",
+  "sequence_number": 1,
+  "question_text": "題目內容",
+  "option_a": "選項 A",
+  "option_b": "選項 B",
+  "option_c": "選項 C",
+  "option_d": "選項 D",
+  "correct_answer": "A",
+  "explanation": "答案解析（可選）"
+}</pre>
+</div>
+
+<form method="POST" class="form">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-group">
+        {{ form.upload_data.label }}
+        {{ form.upload_data(class="form-control", rows=15) }}
+        {% for error in form.upload_data.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div class="form-group">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('question_list') }}" class="btn">取消</a>
+    </div>
+</form>
+{% endblock %}

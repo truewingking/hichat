@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="POST" class="form">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-group">
+        {{ form.name.label }}
+        {{ form.name(class="form-control") }}
+        {% for error in form.name.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div class="form-group">
+        {{ form.exam_paper_id.label }}
+        {{ form.exam_paper_id(class="form-control") }}
+        {% for error in form.exam_paper_id.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div class="form-group">
+        {{ form.mode.label }}
+        {{ form.mode(class="form-control") }}
+        {% for error in form.mode.errors %}
+            <span class="error">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.start_time.label }}
+            {{ form.start_time(class="form-control", placeholder="YYYY-MM-DD HH:MM") }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.end_time.label }}
+            {{ form.end_time(class="form-control", placeholder="YYYY-MM-DD HH:MM") }}
+        </div>
+    </div>
+    
+    <div class="info-box">
+        <p><strong>測驗模式：</strong>學生只能回答一次，不能事後查看正確答案。</p>
+        <p><strong>練習模式：</strong>學生可以多次回答，並能事後查看正確答案和解析。</p>
+    </div>
+    
+    <div class="form-group">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('quiz_list') }}" class="btn">取消</a>
+    </div>
+</form>
+{% endblock %}

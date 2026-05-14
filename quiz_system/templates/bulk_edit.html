@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}批量修改題目{% endblock %}
+
+{% block content %}
+<h1>批量修改題目</h1>
+
+<form method="POST" class="form">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="subject_filter">篩選科目</label>
+            <select name="subject_filter" id="subject_filter" class="form-control">
+                <option value="">全部</option>
+                {% for s in subjects %}
+                <option value="{{ s[0] }}">{{ s[0] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="chapter_filter">篩選章節</label>
+            <select name="chapter_filter" id="chapter_filter" class="form-control">
+                <option value="">全部</option>
+                {% for c in chapters %}
+                <option value="{{ c[0] }}">{{ c[0] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="update_field">要修改的字段</label>
+        <select name="update_field" id="update_field" class="form-control">
+            <option value="subject">科目</option>
+            <option value="chapter">章節</option>
+            <option value="explanation">答案解析</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="update_value">新值</label>
+        <input type="text" name="update_value" id="update_value" class="form-control" required>
+    </div>
+    
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">執行批量修改</button>
+        <a href="{{ url_for('question_list') }}" class="btn">取消</a>
+    </div>
+</form>
+
+<div class="warning-box">
+    <p><strong>注意：</strong>此操作將批量修改符合篩選條件的所有題目，請謹慎操作！</p>
+</div>
+{% endblock %}

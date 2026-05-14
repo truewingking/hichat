@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}教師列表{% endblock %}
+
+{% block content %}
+<h1>教師管理</h1>
+
+<div class="action-bar">
+    <a href="{{ url_for('register_teacher') }}" class="btn btn-primary">註冊新教師</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>用戶名</th>
+            <th>真實姓名</th>
+            <th>狀態</th>
+            <th>創建時間</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for teacher in teachers %}
+        <tr>
+            <td>{{ teacher.username }}</td>
+            <td>{{ teacher.real_name }}</td>
+            <td>
+                {% if teacher.is_active %}
+                <span class="badge badge-active">啟用</span>
+                {% else %}
+                <span class="badge badge-ended">禁用</span>
+                {% endif %}
+            </td>
+            <td>{{ teacher.created_at.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <a href="{{ url_for('edit_teacher', teacher_id=teacher.id) }}" class="btn btn-sm">編輯</a>
+                <form method="POST" action="{{ url_for('toggle_teacher', teacher_id=teacher.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm {{ 'btn-danger' if teacher.is_active else 'btn-success' }}">
+                        {{ '禁用' if teacher.is_active else '啟用' }}
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

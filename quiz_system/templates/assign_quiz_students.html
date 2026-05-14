@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}分配學生 - {{ quiz.name }}{% endblock %}
+
+{% block content %}
+<h1>分配學生參加測驗：{{ quiz.name }}</h1>
+
+<div class="info-box">
+    <p><strong>試卷：</strong>{{ quiz.exam_paper.name }}</p>
+    <p><strong>模式：</strong>{{ '練習模式' if quiz.mode == 'practice' else '測驗模式' }}</p>
+    <p><strong>當前學生人數：</strong>{{ quiz.students|length }}</p>
+</div>
+
+<form method="POST" class="form">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-group">
+        <label for="class_ids">選擇班級（輸入班級 ID，用逗號分隔）</label>
+        <select name="class_ids_temp" id="class_ids_temp" class="form-control" multiple size="10">
+            {% for class_obj in classes %}
+            <option value="{{ class_obj.id }}">{{ class_obj.name }} ({{ class_obj.grade }}) - {{ class_obj.students|length }} 名學生</option>
+            {% endfor %}
+        </select>
+        <p class="help-text">按住 Ctrl/Cmd 鍵可多選</p>
+        <input type="hidden" name="class_ids" id="class_ids">
+    </div>
+    
+    <div class="form-group">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('quiz_list') }}" class="btn">取消</a>
+    </div>
+</form>
+
+<script>
+document.querySelector('form').addEventListener('submit', function(e) {
+    var select = document.getElementById('class_ids_temp');
+    var selected = [];
+    for (var i = 0; i < select.options.length; i++) {
+        if (select.options[i].selected) {
+            selected.push(select.options[i].value);
+        }
+    }
+    document.getElementById('class_ids').value = selected.join(',');
+});
+</script>
+{% endblock %}

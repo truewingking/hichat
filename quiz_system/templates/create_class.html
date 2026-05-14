@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}創建新班級{% endblock %}
+
+{% block content %}
+<h1>創建新班級</h1>
+
+<form method="POST" class="form">
+    <div class="form-group">
+        <label for="name">班級名稱</label>
+        <input type="text" name="name" id="name" class="form-control" required placeholder="例如：三年甲班">
+    </div>
+    
+    <div class="form-group">
+        <label for="grade">年級</label>
+        <input type="text" name="grade" id="grade" class="form-control" placeholder="例如：三年級">
+    </div>
+    
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">創建班級</button>
+        <a href="{{ url_for('class_list') }}" class="btn">取消</a>
+    </div>
+</form>
+{% endblock %}

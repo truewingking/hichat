@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}測驗結果 - {{ quiz.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ quiz.name }} - 測驗結果</h1>
+
+<div class="result-summary">
+    <h2>得分：<span class="score">{{ "%.1f"|format(score) }}%</span></h2>
+    <p>
+        <strong>模式：</strong>{{ '練習模式' if quiz.mode == 'practice' else '測驗模式' }} |
+        <strong>狀態：</strong>
+        {% if quiz.status == 'active' %}
+        <span class="badge badge-active">進行中</span>
+        {% elif quiz.status == 'ended' %}
+        <span class="badge badge-ended">已結束</span>
+        {% else %}
+        <span class="badge badge-draft">草稿</span>
+        {% endif %}
+    </p>
+</div>
+
+{% for section_name, questions in sections.items() %}
+<div class="section-block">
+    <h2>{{ section_name }}</h2>
+    
+    {% for question in questions %}
+    <div class="question-block {% if answer_dict.get(question.id) %}{{ 'correct' if answer_dict[question.id].is_correct else 'incorrect' }}{% endif %}">
+        <h3>第{{ loop.index }}題：{{ question.question_text }}</h3>
+        
+        <div class="user-answer">
+            <strong>你的答案：</strong>
+            {% if answer_dict.get(question.id) %}
+            <span class="answer {{ 'correct' if answer_dict[question.id].is_correct else 'incorrect' }}">
+                {{ answer_dict[question.id].selected_answer }}
+            </span>
+            {% else %}
+            <span class="answer no-answer">未作答</span>
+            {% endif %}
+        </div>
+        
+        {% if can_view_answers %}
+        <div class="correct-answer">
+            <strong>正確答案：</strong>
+            <span class="answer correct">{{ question.correct_answer }}</span>
+        </div>
+        
+        {% if question.explanation %}
+        <div class="explanation">
+            <strong>答案解析：</strong>
+            <p>{{ question.explanation }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        {% if not answer_dict.get(question.id) or not answer_dict[question.id].is_correct %}
+        <div class="feedback incorrect">
+            <p>很遺憾，這題答錯了。在練習模式下您可以查看正確答案。</p>
+        </div>
+        {% else %}
+        <div class="feedback correct">
+            <p>回答正確！</p>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<div class="action-bar">
+    {% if quiz.mode == 'practice' and quiz.status == 'active' %}
+    <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn btn-primary">再次練習</a>
+    {% endif %}
+    <a href="{{ url_for('student_dashboard') }}" class="btn">返回儀表板</a>
+</div>
+{% endblock %}

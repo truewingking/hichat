@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}選擇題測驗系統{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('index') }}">選擇題測驗系統</a>
+        </div>
+        {% if current_user.is_authenticated %}
+        <div class="nav-menu">
+            <span class="nav-user">{{ current_user.real_name }} ({{ current_user.username }})</span>
+            {% if current_user.role == 'teacher' %}
+            <a href="{{ url_for('teacher_dashboard') }}">儀表板</a>
+            <a href="{{ url_for('question_list') }}">題目管理</a>
+            <a href="{{ url_for('exam_paper_list') }}">試卷管理</a>
+            <a href="{{ url_for('quiz_list') }}">測驗管理</a>
+            <a href="{{ url_for('class_list') }}">班級管理</a>
+            <a href="{{ url_for('teacher_list') }}">教師管理</a>
+            <a href="{{ url_for('view_results') }}">成績查詢</a>
+            {% else %}
+            <a href="{{ url_for('student_dashboard') }}">我的測驗</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 區域網選擇題測驗系統</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
