@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成績查看 - 測驗系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">測驗系統</a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-item nav-link text-light">歡迎，{{ current_user.username }}</span>
+                <a class="nav-item nav-link" href="{{ url_for('logout') }}">登出</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>學生成績列表</h2>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form method="GET" class="d-flex">
+                    <select name="group" class="form-select me-2">
+                        <option value="">所有組別</option>
+                        {% for g in groups %}
+                        <option value="{{ g }}" {% if selected_group == g %}selected{% endif %}>{{ g }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">篩選</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                {% if results %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>學生姓名</th>
+                            <th>組別</th>
+                            <th>得分</th>
+                            <th>總題數</th>
+                            <th>正確率</th>
+                            <th>提交時間</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td>{{ result.student.username }}</td>
+                            <td>{{ result.student.group_name or '-' }}</td>
+                            <td><strong>{{ result.score }}</strong></td>
+                            <td>{{ result.total_questions }}</td>
+                            <td>
+                                {% set percentage = (result.score / result.total_questions * 100)|int %}
+                                <span class="badge {% if percentage >= 60 %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ percentage }}%
+                                </span>
+                            </td>
+                            <td>{{ result.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">暫無成績記錄</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">返回儀表板</a>
+    </div>
+</body>
+</html>
