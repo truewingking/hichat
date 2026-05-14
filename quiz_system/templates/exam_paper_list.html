@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}試卷列表{% endblock %}
+
+{% block content %}
+<h1>試卷管理</h1>
+
+<div class="action-bar">
+    <a href="{{ url_for('create_exam_paper') }}" class="btn btn-primary">創建新試卷</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>試卷名稱</th>
+            <th>描述</th>
+            <th>題目數量</th>
+            <th>創建時間</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for paper in exam_papers %}
+        <tr>
+            <td>{{ paper.name }}</td>
+            <td>{{ paper.description[:30] if paper.description else '-' }}</td>
+            <td>{{ paper.questions|length }}</td>
+            <td>{{ paper.created_at.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <a href="{{ url_for('view_exam_paper', exam_paper_id=paper.id) }}" class="btn btn-sm">查看</a>
+                <a href="{{ url_for('edit_exam_paper', exam_paper_id=paper.id) }}" class="btn btn-sm">編輯</a>
+                <a href="{{ url_for('add_questions_to_paper', exam_paper_id=paper.id) }}" class="btn btn-sm">添加題目</a>
+                <form method="POST" action="{{ url_for('delete_exam_paper', exam_paper_id=paper.id) }}" style="display:inline;" onsubmit="return confirm('確定刪除此試卷？');">
+                    <button type="submit" class="btn btn-sm btn-danger">刪除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if not exam_papers %}
+<p class="empty-message">暫無試卷，請<a href="{{ url_for('create_exam_paper') }}">創建新試卷</a></p>
+{% endif %}
+{% endblock %}

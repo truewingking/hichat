@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}題目列表{% endblock %}
+
+{% block content %}
+<h1>題目管理</h1>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <select name="subject" class="form-control">
+            <option value="">全部科目</option>
+            {% for q in questions %}
+            <option value="{{ q.subject }}" {% if request.args.get('subject') == q.subject %}selected{% endif %}>{{ q.subject }}</option>
+            {% endfor %}
+        </select>
+        <select name="chapter" class="form-control">
+            <option value="">全部章節</option>
+            {% for q in questions %}
+            <option value="{{ q.chapter }}" {% if request.args.get('chapter') == q.chapter %}selected{% endif %}>{{ q.chapter }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">篩選</button>
+    </form>
+</div>
+
+<div class="action-bar">
+    <a href="{{ url_for('create_question') }}" class="btn btn-primary">新增題目</a>
+    <a href="{{ url_for('bulk_upload_questions') }}" class="btn btn-primary">批量導入</a>
+    <a href="{{ url_for('bulk_edit_questions') }}" class="btn btn-primary">批量修改</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>科目</th>
+            <th>章節</th>
+            <th>序號</th>
+            <th>題目內容</th>
+            <th>正確答案</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for question in questions %}
+        <tr>
+            <td>{{ question.subject }}</td>
+            <td>{{ question.chapter }}</td>
+            <td>{{ question.sequence_number }}</td>
+            <td class="truncate">{{ question.question_text[:50] }}...</td>
+            <td>{{ question.correct_answer }}</td>
+            <td>
+                <a href="{{ url_for('edit_question', question_id=question.id) }}" class="btn btn-sm">編輯</a>
+                <form method="POST" action="{{ url_for('delete_question', question_id=question.id) }}" style="display:inline;" onsubmit="return confirm('確定刪除此題目？');">
+                    <button type="submit" class="btn btn-sm btn-danger">刪除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if not questions %}
+<p class="empty-message">暫無題目，請<a href="{{ url_for('create_question') }}">新增題目</a>或<a href="{{ url_for('bulk_upload_questions') }}">批量導入</a></p>
+{% endif %}
+{% endblock %}

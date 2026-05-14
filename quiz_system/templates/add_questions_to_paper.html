@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}添加題目到試卷{% endblock %}
+
+{% block content %}
+<h1>添加題目到試卷：{{ exam_paper.name }}</h1>
+
+<form method="POST" class="form">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.subject.label }}
+            {{ form.subject(class="form-control") }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.section_name.label }}
+            {{ form.section_name(class="form-control", placeholder="例如：第一章、選擇題部分等") }}
+            {% for error in form.section_name.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.chapter_start.label }}
+            {{ form.chapter_start(class="form-control", placeholder="例如：第一章") }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.chapter_end.label }}
+            {{ form.chapter_end(class="form-control", placeholder="例如：第五章") }}
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            {{ form.sequence_start.label }}
+            {{ form.sequence_start(class="form-control") }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.sequence_end.label }}
+            {{ form.sequence_end(class="form-control") }}
+        </div>
+    </div>
+    
+    <div class="info-box">
+        <p><strong>提示：</strong>留空表示不限制該條件。系統會根據上述條件篩選題目並添加到指定分區。</p>
+    </div>
+    
+    <div class="form-group">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('view_exam_paper', exam_paper_id=exam_paper.id) }}" class="btn">取消</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}班級列表{% endblock %}
+
+{% block content %}
+<h1>班級管理</h1>
+
+<div class="action-bar">
+    <a href="{{ url_for('create_class') }}" class="btn btn-primary">創建新班級</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>班級名稱</th>
+            <th>年級</th>
+            <th>學生人數</th>
+            <th>創建時間</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for class_obj in classes %}
+        <tr>
+            <td>{{ class_obj.name }}</td>
+            <td>{{ class_obj.grade or '-' }}</td>
+            <td>{{ class_obj.students|length }}</td>
+            <td>{{ class_obj.created_at.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <a href="{{ url_for('edit_class', class_id=class_obj.id) }}" class="btn btn-sm">編輯</a>
+                <a href="{{ url_for('manage_class_students', class_id=class_obj.id) }}" class="btn btn-sm">管理學生</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if not classes %}
+<p class="empty-message">暫無班級，請<a href="{{ url_for('create_class') }}">創建新班級</a></p>
+{% endif %}
+{% endblock %}

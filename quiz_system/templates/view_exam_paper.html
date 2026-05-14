@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}查看試卷 - {{ exam_paper.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ exam_paper.name }}</h1>
+<p class="description">{{ exam_paper.description or '無描述' }}</p>
+
+<div class="action-bar">
+    <a href="{{ url_for('edit_exam_paper', exam_paper_id=exam_paper.id) }}" class="btn">編輯基本信息</a>
+    <a href="{{ url_for('add_questions_to_paper', exam_paper_id=exam_paper.id) }}" class="btn btn-primary">添加題目</a>
+    <a href="{{ url_for('exam_paper_list') }}" class="btn">返回試卷列表</a>
+</div>
+
+{% for section_name, questions in sections.items() %}
+<div class="section-block">
+    <h2>分區：{{ section_name }}</h2>
+    {% if questions %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>序號</th>
+                <th>科目</th>
+                <th>章節</th>
+                <th>題目內容</th>
+                <th>正確答案</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for question in questions %}
+            <tr>
+                <td>{{ question.sequence_number }}</td>
+                <td>{{ question.subject }}</td>
+                <td>{{ question.chapter }}</td>
+                <td class="truncate">{{ question.question_text[:50] }}...</td>
+                <td>{{ question.correct_answer }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('remove_question_from_paper', exam_paper_id=exam_paper.id, question_id=question.id) }}" onsubmit="return confirm('確定從試卷移除此題目？');">
+                        <button type="submit" class="btn btn-sm btn-danger">移除</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>此分區暫無題目</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% if not sections %}
+<p class="empty-message">此試卷暫無題目，請<a href="{{ url_for('add_questions_to_paper', exam_paper_id=exam_paper.id) }}">添加題目</a></p>
+{% endif %}
+{% endblock %}

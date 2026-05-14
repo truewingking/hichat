@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}成績查詢{% endblock %}
+
+{% block content %}
+<h1>成績查詢</h1>
+
+<form method="GET" class="filter-form">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="exam_paper_name">試卷名稱</label>
+            <select name="exam_paper_name" id="exam_paper_name" class="form-control">
+                <option value="">全部試卷</option>
+                {% for ep in exam_papers %}
+                <option value="{{ ep.name }}" {% if request.args.get('exam_paper_name') == ep.name %}selected{% endif %}>{{ ep.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="quiz_name">測驗名稱</label>
+            <select name="quiz_name" id="quiz_name" class="form-control">
+                <option value="">全部測驗</option>
+                {% for q in quizzes %}
+                <option value="{{ q.name }}" {% if request.args.get('quiz_name') == q.name %}selected{% endif %}>{{ q.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="class_name">班級名稱</label>
+            <select name="class_name" id="class_name" class="form-control">
+                <option value="">全部班級</option>
+                {% for c in classes %}
+                <option value="{{ c.name }}" {% if request.args.get('class_name') == c.name %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">查詢</button>
+        <a href="{{ url_for('view_results') }}" class="btn">重置</a>
+    </div>
+</form>
+
+{% if results %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>學生姓名</th>
+            <th>用戶名</th>
+            <th>班級</th>
+            <th>測驗名稱</th>
+            <th>試卷名稱</th>
+            <th>模式</th>
+            <th>答題數</th>
+            <th>正確數</th>
+            <th>得分率</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for result in results %}
+        <tr>
+            <td>{{ result.student_name }}</td>
+            <td>{{ result.username }}</td>
+            <td>{{ result.class_name }}</td>
+            <td>{{ result.quiz_name }}</td>
+            <td>{{ result.exam_paper_name }}</td>
+            <td>
+                {% if result.mode == 'test' %}
+                <span class="badge badge-test">測驗</span>
+                {% else %}
+                <span class="badge badge-practice">練習</span>
+                {% endif %}
+            </td>
+            <td>{{ result.total_questions or 0 }}</td>
+            <td>{{ result.correct_count or 0 }}</td>
+            <td>
+                {% if result.total_questions and result.total_questions > 0 %}
+                {{ "%.1f"|format((result.correct_count / result.total_questions) * 100) }}%
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-message">暫無成績數據</p>
+{% endif %}
+{% endblock %}

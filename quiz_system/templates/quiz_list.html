@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}測驗列表{% endblock %}
+
+{% block content %}
+<h1>測驗管理</h1>
+
+<div class="action-bar">
+    <a href="{{ url_for('create_quiz') }}" class="btn btn-primary">創建新測驗</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>測驗名稱</th>
+            <th>試卷</th>
+            <th>模式</th>
+            <th>狀態</th>
+            <th>開始時間</th>
+            <th>結束時間</th>
+            <th>學生人數</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for quiz in quizzes %}
+        <tr>
+            <td>{{ quiz.name }}</td>
+            <td>{{ quiz.exam_paper.name }}</td>
+            <td>
+                {% if quiz.mode == 'test' %}
+                <span class="badge badge-test">測驗</span>
+                {% else %}
+                <span class="badge badge-practice">練習</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if quiz.status == 'draft' %}
+                <span class="badge badge-draft">草稿</span>
+                {% elif quiz.status == 'active' %}
+                <span class="badge badge-active">進行中</span>
+                {% else %}
+                <span class="badge badge-ended">已結束</span>
+                {% endif %}
+            </td>
+            <td>{{ quiz.start_time.strftime('%Y-%m-%d %H:%M') if quiz.start_time else '-' }}</td>
+            <td>{{ quiz.end_time.strftime('%Y-%m-%d %H:%M') if quiz.end_time else '-' }}</td>
+            <td>{{ quiz.students|length }}</td>
+            <td>
+                <a href="{{ url_for('edit_quiz', quiz_id=quiz.id) }}" class="btn btn-sm">編輯</a>
+                <a href="{{ url_for('assign_quiz_students', quiz_id=quiz.id) }}" class="btn btn-sm">分配學生</a>
+                {% if quiz.status == 'draft' %}
+                <form method="POST" action="{{ url_for('start_quiz', quiz_id=quiz.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">開始</button>
+                </form>
+                {% elif quiz.status == 'active' %}
+                <form method="POST" action="{{ url_for('end_quiz', quiz_id=quiz.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">結束</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('delete_quiz', quiz_id=quiz.id) }}" style="display:inline;" onsubmit="return confirm('確定刪除此測驗？');">
+                    <button type="submit" class="btn btn-sm btn-danger">刪除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if not quizzes %}
+<p class="empty-message">暫無測驗，請<a href="{{ url_for('create_quiz') }}">創建新測驗</a></p>
+{% endif %}
+{% endblock %}

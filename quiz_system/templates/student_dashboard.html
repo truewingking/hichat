@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}學生儀表板{% endblock %}
+
+{% block content %}
+<h1>我的測驗</h1>
+
+<section class="dashboard-section">
+    <h2>可參加的測驗</h2>
+    {% if available_quizzes %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>測驗名稱</th>
+                <th>試卷</th>
+                <th>模式</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for quiz in available_quizzes %}
+            <tr>
+                <td>{{ quiz.name }}</td>
+                <td>{{ quiz.exam_paper.name }}</td>
+                <td>
+                    {% if quiz.mode == 'test' %}
+                    <span class="badge badge-test">測驗（僅限一次）</span>
+                    {% else %}
+                    <span class="badge badge-practice">練習（可多次）</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn btn-primary">開始答題</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-message">暫無可參加的測驗</p>
+    {% endif %}
+</section>
+
+<section class="dashboard-section">
+    <h2>已完成的測驗</h2>
+    {% if completed_quizzes %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>測驗名稱</th>
+                <th>試卷</th>
+                <th>模式</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for quiz in completed_quizzes %}
+            <tr>
+                <td>{{ quiz.name }}</td>
+                <td>{{ quiz.exam_paper.name }}</td>
+                <td>
+                    {% if quiz.mode == 'test' %}
+                    <span class="badge badge-test">測驗</span>
+                    {% else %}
+                    <span class="badge badge-practice">練習</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('view_quiz_result', quiz_id=quiz.id) }}" class="btn">查看結果</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-message">暫無已完成的測驗</p>
+    {% endif %}
+</section>
+{% endblock %}

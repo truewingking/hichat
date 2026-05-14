@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}管理班級學生 - {{ class_obj.name }}{% endblock %}
+
+{% block content %}
+<h1>管理班級學生：{{ class_obj.name }}</h1>
+
+<p class="info-box">當前班級學生人數：<strong>{{ class_obj.students|length }}</strong></p>
+
+<form method="POST" class="form">
+    <div class="form-group">
+        <label>選擇學生（按住 Ctrl/Cmd 鍵可多選）</label>
+        <select name="student_ids" multiple size="15" class="form-control">
+            {% for student in all_students %}
+            <option value="{{ student.id }}" {% if student in class_obj.students %}selected{% endif %}>
+                {{ student.real_name }} ({{ student.username }})
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">保存學生名單</button>
+        <a href="{{ url_for('class_list') }}" class="btn">取消</a>
+    </div>
+</form>
+
+<div class="info-box">
+    <p><strong>提示：</strong>要添加新學生，請先退出教師帳號，然後使用學生帳號註冊功能創建學生帳號。</p>
+</div>
+{% endblock %}
